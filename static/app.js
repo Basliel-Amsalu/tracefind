@@ -11,7 +11,7 @@ async function api(path, body) {
 function error(message) {$('error-text').textContent = message; $('error').hidden = !message;}
 function setBusy(value, message = '') {
   busy = value;
-  for (const selector of ['#search-submit', '#query', '#result-limit', '#upload-open', '#sample-reset', '#replace', '[data-method]', '[data-query]']) document.querySelectorAll(selector).forEach(control => control.disabled = value || (control.id === 'replace' && !staged.length));
+  for (const selector of ['#search-submit', '#query', '#result-limit', '#upload-open', '#sample-reset', '#replace', '#files', '#document-title', '#document-text', '#paste-form button', '#upload-close', '.staged-list button', '[data-method]', '[data-query]']) document.querySelectorAll(selector).forEach(control => control.disabled = value || (control.id === 'replace' && !staged.length));
   $('status').textContent = message; $('status').hidden = !message;
   $('results').setAttribute('aria-busy', String(value));
 }
@@ -35,7 +35,7 @@ async function search() {
     if (report.version !== collection.version) throw new Error('The collection changed in another tab. Reload the workspace before searching again.');
     lastReport = report; $('results').replaceChildren();
     $('results-title').textContent = `${report.results.length} ${report.results.length === 1 ? 'passage' : 'passages'} to inspect`;
-    $('results-meta').textContent = `${({hybrid: 'Hybrid rank fusion', semantic: 'Semantic similarity', bm25: 'Keyword · BM25'})[report.method]} · ${report.elapsedMs} ms server retrieval · collection v${report.version}`;
+    $('results-meta').textContent = `“${report.query}” · ${({hybrid: 'Hybrid rank fusion', semantic: 'Semantic similarity', bm25: 'Keyword · BM25'})[report.method]} · ${report.elapsedMs} ms server retrieval · v${report.version}`;
     for (const [index, passage] of report.results.entries()) {
       const card = node('article', 'result-card');
       const top = node('div', 'result-top'); const title = node('div', 'result-source');
@@ -60,7 +60,6 @@ async function openSource(id, passage = null) {
       const quoted = characters.slice(passage.start, passage.end).join('');
       if (quoted !== passage.text) throw new Error('The source changed. Reload the workspace before inspecting this result.');
       $('source-location').textContent = `Selected passage · characters ${passage.start + 1}–${passage.end} · exact source match`;
-      $('source-text').append(document.createTextNode ? '' : '');
       $('source-text').append(node('span', '', characters.slice(0, passage.start).join('')), node('mark', '', quoted), node('span', '', characters.slice(passage.end).join('')));
     } else {$('source-location').textContent = `${characters.length.toLocaleString()} characters · original plain text`; $('source-text').textContent = document.text;}
     $('source-dialog').showModal();
