@@ -60,6 +60,7 @@ def test_bad_inputs_do_not_echo_private_text_or_mutate_the_index(client):
     assert client.post('/api/search', json={'query': '  '}).status_code == 422
     assert client.post('/api/search', json={'query': 'x', 'method': 'unknown'}).status_code == 422
     assert client.post('/api/search', json={'query': 'x', 'limit': 100}).status_code == 422
+    assert client.post('/api/search', json={'query': '\ud800'}).status_code == 422
 
 
 def test_cross_site_writes_and_non_json_are_rejected_before_processing(client):

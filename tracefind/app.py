@@ -58,6 +58,10 @@ class SearchInput(BaseModel):
     def valid_query(cls, value):
         if not value.strip():
             raise ValueError('Enter a search query.')
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('Use valid Unicode text.') from None
         return value.strip()
 
 
