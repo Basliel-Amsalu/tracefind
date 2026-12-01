@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: tracefind
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
