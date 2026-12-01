@@ -44,7 +44,10 @@ def chunk_document(document, size=700, overlap=100):
             chunks.append(Passage(f'{document.id}:{left}:{right}', document.id, document.title, text[left:right], left, right))
         if end == len(text):
             break
-        start = max(start + 1, end - overlap)
+        next_start = max(start + 1, end - overlap)
+        while 0 < next_start < end and not text[next_start - 1].isspace():
+            next_start += 1
+        start = next_start
     return chunks
 
 
