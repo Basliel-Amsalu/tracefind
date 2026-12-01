@@ -4,9 +4,9 @@
 
 ## Status
 
-The application is implemented and verified locally. Public hosting is pending a connected **card-free Render Free workspace**; no deployed URL is claimed yet. Twenty automated tests pass. Real-model smoke checks ran three original sample queries through all three retrieval methods, verified source spans, and found the intended source within the top three results. These are functional integration checks, not a general accuracy benchmark.
+Live app: https://tracefind.onrender.com/ — deployed on Render Free in the owner-confirmed workspace without a payment method. Hosted HTTP checks verified all three retrieval methods, exact source spans, indexing, Unicode text, separate browser sessions and stale-version rejection. The live browser verified semantic search and source inspection. Twenty automated tests pass. Real-model smoke checks ran three original sample queries through all three retrieval methods, verified source spans, and found the intended source within the top three results. These are functional integration checks, not a general accuracy benchmark.
 
-Browser checks verified all ranking modes, empty results, staged text indexing, Unicode source highlighting and responsive layout without horizontal overflow. The source includes a Linux Docker CI check and a real-model HTTP smoke script. No paid inference API, GPU, database service or secret is required by the app.
+Browser checks verified all ranking modes, empty results, staged text indexing, Unicode source highlighting and responsive layout without horizontal overflow. The Linux Docker CI check passed under a 512 MB memory limit and ran the real-model HTTP smoke script. No paid inference API, GPU, database service or secret is required by the app.
 
 ## What you can do
 
@@ -86,3 +86,4 @@ The GitHub Actions workflow runs the tests, builds the Linux image, starts it un
 - Explore document-level result diversification so many overlapping passages from one source do not dominate the results.
 
 Built by [Basliel Amsalu](https://github.com/Basliel-Amsalu). See [DESIGN.md](DESIGN.md) for the product's visual identity.
+
