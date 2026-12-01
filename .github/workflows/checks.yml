@@ -1,0 +1,25 @@
+name: Verify Python and Docker
+on:
+  push:
+    branches: [main]
+    paths: ['tracefind/**', 'static/**', 'data/**', 'Dockerfile', 'requirements*.txt', 'tests/**', 'scripts/smoke.py', '.github/workflows/checks.yml', 'pytest.ini']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -q
+      - run: docker build -t tracefind:test .
+      - run: docker run -d --name tracefind-check --memory 512m -p 7860:7860 -e APP_ENV=development tracefind:test
+      - run: python scripts/smoke.py http://127.0.0.1:7860
+      - if: always()
+        run: docker logs tracefind-check || true
