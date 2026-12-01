@@ -1,5 +1,6 @@
 const $ = id => document.getElementById(id);
 const node = (tag, className, text) => {const element = document.createElement(tag); if (className) element.className = className; if (text !== undefined) element.textContent = text; return element;};
+const characters = text => Array.from(text).length;
 let collection = null, method = 'hybrid', busy = false, lastReport = null, staged = [];
 async function api(path, body) {
   const response = await fetch(path, {credentials: 'same-origin', ...(body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)})});
@@ -11,7 +12,7 @@ async function api(path, body) {
 function error(message) {$('error-text').textContent = message; $('error').hidden = !message;}
 function setBusy(value, message = '') {
   busy = value;
-  for (const selector of ['#search-submit', '#query', '#result-limit', '#upload-open', '#sample-reset', '#replace', '#files', '#document-title', '#document-text', '#paste-form button', '#upload-close', '.staged-list button', '[data-method]', '[data-query]']) document.querySelectorAll(selector).forEach(control => control.disabled = value || (control.id === 'replace' && !staged.length));
+  for (const selector of ['#search-submit', '#query', '#result-limit', '#upload-open', '#upload-mobile', '#sample-reset', '#replace', '#files', '#document-title', '#document-text', '#paste-form button', '#upload-close', '.staged-list button', '[data-method]', '[data-query]']) document.querySelectorAll(selector).forEach(control => control.disabled = value || (control.id === 'replace' && !staged.length));
   $('status').textContent = message; $('status').hidden = !message;
   $('results').setAttribute('aria-busy', String(value));
 }
@@ -69,16 +70,16 @@ async function openSource(id, passage = null) {
 function renderStaged() {
   $('staged-list').replaceChildren();
   staged.forEach((document, index) => {
-    const item = node('li'); item.append(node('span', '', document.title), node('small', '', `${document.text.length.toLocaleString()} chars`));
+    const item = node('li'); item.append(node('span', '', document.title), node('small', '', `${characters(document.text).toLocaleString()} chars`));
     const remove = node('button', '', 'Remove'); remove.addEventListener('click', () => {staged.splice(index, 1); renderStaged();}); item.append(remove); $('staged-list').append(item);
   });
-  $('staged-count').textContent = staged.length ? `${staged.length} documents · ${staged.reduce((n, d) => n + d.text.length, 0).toLocaleString()} characters staged` : 'No documents staged';
+  $('staged-count').textContent = staged.length ? `${staged.length} documents · ${staged.reduce((n, d) => n + characters(d.text), 0).toLocaleString()} characters staged` : 'No documents staged';
   $('replace').disabled = !staged.length || busy;
 }
 function stage(documents) {
   const next = [...staged, ...documents];
-  if (next.length > 20 || next.reduce((n, d) => n + d.text.length, 0) > 120000) throw new Error('Stage up to 20 documents and 120,000 total characters.');
-  if (next.some(d => !d.title.trim() || d.title.length > 120 || !d.text.trim() || d.text.length > 25000)) throw new Error('Each document needs a name and 1–25,000 text characters.');
+  if (next.length > 20 || next.reduce((n, d) => n + characters(d.text), 0) > 120000) throw new Error('Stage up to 20 documents and 120,000 total characters.');
+  if (next.some(d => !d.title.trim() || characters(d.title) > 120 || !d.text.trim() || characters(d.text) > 25000)) throw new Error('Each document needs a name and 1–25,000 text characters.');
   staged = next; renderStaged(); $('upload-error').hidden = true;
 }
 function uploadError(message) {$('upload-error').textContent = message; $('upload-error').hidden = false;}
@@ -89,6 +90,7 @@ $('result-limit').addEventListener('change', search);
 $('reload').addEventListener('click', () => location.reload());
 $('source-close').addEventListener('click', () => $('source-dialog').close());
 $('upload-open').addEventListener('click', () => $('upload-dialog').showModal());
+$('upload-mobile').addEventListener('click', () => $('upload-dialog').showModal());
 $('upload-close').addEventListener('click', () => $('upload-dialog').close());
 $('help-open').addEventListener('click', () => $('help-dialog').showModal());
 $('help-close').addEventListener('click', () => $('help-dialog').close());
